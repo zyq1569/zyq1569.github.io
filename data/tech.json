@@ -464,9 +464,135 @@
           "value": "以上是CPR的一個應用方面的示例。"
         }
       ]
-    },
+    },      
     {
       "id": 8,
+      "title": "醫學CPR SRV 樣條曲線為中心提取半徑R的體數據",
+      "category": "醫學",
+      "summary": "醫學圖像的CPR",
+      "blocks": [
+        {
+          "type": "text",
+          "value": "基于样条曲线的图像切片算法。该算法通过一个继承自 vtkAlgorithm 的类来实现，该类接受两个输入并输出两个结果。第一个输入是待重建切片的体数据，第二个输入是样条曲线，其切向量用作切片平面的法线。第一个输出是从体数据重新切片得到的二维图像。第二个输出给出了切片平面在体空间中的几何位置信息。這種方法可以應用於很多需求，下面通过模拟从多层螺旋CT（MDCT）体数据重建牙科全景图像来展示该算法的一個方面的应用实例."
+        },
+        {
+          "type": "text",
+          "value": "實現原理文獻參考下方鏈接."
+        },
+        {
+          "type": "link",
+          "value": " https://www.researchgate.net/publication/357547876_A_Spline-Driven_Image_Slicer"
+        },
+        {
+          "type": "text",
+          "value": "實現的demo完整代碼參考下方鏈接."
+        },
+        {
+          "type": "link",
+          "value": "https://sourceforge.net/projects/health1212/files/Tools/HealthApp/"
+        },
+        {
+          "type": "code",
+          "lang": "c++",
+          "value": [
+            "m_mHDreader->SetFileName(\"0916214701.472116.mhd\");                       ",
+            "m_mHDreader->Update();                                                               ",
+            "itkImageData = m_mHDreader->GetOutput();                                             ",
+            "vtkActor *vtkactor = vtkActor::New();                                                ",
+            "vtkMarchingCubes *marchingcube = vtkMarchingCubes::New();                            ",
+            "marchingcube->SetInputData(itkImageData);                                            ",
+            "marchingcube->SetValue(0, 200);//Setting the threshold;                              ",
+            "marchingcube->ComputeNormalsOn();//计算表面法向量;                                   ",
+            "vtkStripper *Stripper = vtkStripper::New();                                          ",
+            "Stripper->SetInputConnection(marchingcube->GetOutputPort());//获取三角片             ",
+            "marchingcube->Delete();                                                              ",
+            "marchingcube = NULL;                                                                 ",
+            "vtkPolyDataMapper *Mapper = vtkPolyDataMapper::New();//将三角片映射为几何数据；      ",
+            "Mapper->SetInputConnection(Stripper->GetOutputPort());                               ",
+            "Stripper->Delete();                                                                  ",
+            "Stripper = NULL;                                                                     ",
+            "Mapper->ScalarVisibilityOff();//                                                     ",
+            "vtkactor->SetMapper(Mapper);//获得皮肤几何数据                                       ",
+            "Mapper->Delete();                                                                    ",
+            "Mapper = NULL;                                                                       ",
+            "vtkactor->GetProperty()->SetDiffuseColor(.50, .50, .50);//设置皮肤颜色；             ",
+            "vtkactor->GetProperty()->SetSpecular(0.3);//反射率；                                 ",
+            "vtkactor->GetProperty()->SetOpacity(1.0);//透明度；                                  ",
+            "vtkactor->GetProperty()->SetSpecularPower(20);//反射光强度；                         ",
+            "vtkactor->GetProperty()->SetColor(0.23, 0.23, 0.23);//设置角的颜色；                 ",
+            "vtkactor->GetProperty()->SetRepresentationToWireframe();//线框；                     ",
+            "vtkOutlineFilter * outfilterline = vtkOutlineFilter::New();                          ",
+            "outfilterline->SetInputData(itkImageData);                                           ",
+            "vtkPolyDataMapper *outmapper = vtkPolyDataMapper::New();                             ",
+            "outmapper->SetInputConnection(outfilterline->GetOutputPort());                       ",
+            "outfilterline->Delete();                                                             ",
+            "outfilterline = NULL;                                                                ",
+            "vtkActor *OutlineActor = vtkActor::New();                                            ",
+            "OutlineActor->SetMapper(outmapper);                                                  ",
+            "OutlineActor->GetProperty()->SetColor(0, 0, 0);//线框颜色                            ",
+            "outmapper->Delete();                                                                 ",
+            "outmapper = NULL;                                                                    ",
+            "OutlineActor->Delete();                                                              ",
+            "OutlineActor = NULL;                                                                 ",
+            "vtkRenderer *vtkrenderer = vtkRenderer::New();                                       ",
+            "vtkRenderWindow* show3DWinow = vtkRenderWindow::New();                               ",
+            "show3DWinow->AddRenderer(vtkrenderer);                                               ",
+            "vtkRenderWindowInteractor *show3DInteractor = vtkRenderWindowInteractor::New();      ",
+            "show3DInteractor->SetRenderWindow(show3DWinow);                                      ",
+            "vtkrenderer->AddActor(vtkactor);                                                     ",
+            "vtkrenderer->SetBackground(1, 1, 1);//设置背景颜色；                                 ",
+            "show3DWinow->SetSize(500, 500);                                                      ",
+            "vtkInteractorStyleTrackballCamera *style = vtkInteractorStyleTrackballCamera::New(); ",
+            "show3DInteractor->SetInteractorStyle(style);                                         ",
+            "show3DWinow->Render();                                                               ",
+            "show3DWinow->SetWindowName(\"Image3D-Viewer\");                                        ",
+            "show3DInteractor->Initialize();                                                      ",
+            "show3DInteractor->Start();                                                           "
+          ]
+        },
+        {
+          "type": "text",
+          "value": "在demo中，點擊CPR按鈕後，鼠標右鍵選擇拾取點，然後雙擊右鍵結束選擇.依据電腦性能，快速呈現所有切片後的三維數據效果.下面視頻."
+        },
+        {
+          "type": "video",
+          "value": "./resource/images/CPR_SRV.mp4"
+        },
+        {
+          "type": "text",
+          "value": "下方是實現原理的圖解"
+        },
+        {
+          "type": "media-group",
+          "layout": "grid",
+          "wrap": true,
+          "items": [
+            {
+              "type": "image",
+              "value": "./resource/images/CPR.png"
+            },
+            {
+              "type": "image",
+              "value": "./resource/images/CPR_all.png"
+            },
+            {
+              "type": "image",
+              "value": "./resource/images/CPR_N_B.jpg"
+            },
+            {
+              "type": "image",
+              "value": "./resource/images/CPR_Thickness.png"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "value": "以上是CPR的一個應用方面的示例。"
+        }
+      ]
+    },
+    {
+      "id": 9,
       "title": "photoview",
       "category": "工具",
       "summary": "photoview:简单易用的照片库.简单快捷的浏览目录.包含数千张高分辨率照片",
@@ -504,10 +630,54 @@
           "value": "./resource/images/photoview2.jpeg"
         }
       ]
+    },
+    {
+      "id": 10,
+      "title": "JS-MPR-3D",
+      "category": "工具",
+      "summary": "MPR/3D:常规的MPR,支持切线旋转常规操作及普通的3D的操作",
+      "blocks": [
+        {
+          "type": "text",
+          "value": "MPR:常规的MPR,支持切线旋转常规操作如窗宽窗位及普通的3D的操作."
+        },
+        {
+          "type": "text",
+          "value": "下方链接可以下载测试数据暂时只支持vti."
+        },
+        {
+          "type": "link",
+          "value": "https://sourceforge.net/projects/health1212/files/Test_Dicom-vti_Data/vti/"
+        },
+        {
+          "type": "text",
+          "value": "下方链接可以进入demo演示,数据暂时只支持vti."
+        },
+        {
+          "type": "link",
+          "value": "https://wenull.codeberg.page/true/demo/web/MPR/mpr.html"
+        },
+        {
+          "type": "text",
+          "value": "MPR效果如下."
+        },
+        {
+          "type": "image",
+          "value": "./resource/images/mpr-web.png"
+        },
+        {
+          "type": "text",
+          "value": "MPR-3D效果如下."
+        },
+        {
+          "type": "image",
+          "value": "./resource/images/mpr-3D-web.png"
+        }
+      ]
     }
     ,
     {
-      "id": 9,
+      "id": 11,
       "title": "Okular",
       "category": "工具",
       "summary": "跨平台閱讀 PDF 文件、漫畫書、EPub 電子書、瀏覽影像、視覺檢視 Markdown 文件等等，且提供許多功能",
