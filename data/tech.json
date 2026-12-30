@@ -633,7 +633,7 @@
     },
     {
       "id": 10,
-      "title": "JS-MPR-3D",
+      "title": "WEB-JS-MPR-3D",
       "category": "工具",
       "summary": "MPR/3D:常规的MPR,支持切线旋转常规操作及普通的3D的操作",
       "blocks": [
@@ -655,7 +655,7 @@
         },
         {
           "type": "link",
-          "value": "https://wenull.codeberg.page/true/demo/web/MPR/mpr.html"
+          "value": "https://zyq1569.github.io/demo/web/MPR/mpr"
         },
         {
           "type": "text",
